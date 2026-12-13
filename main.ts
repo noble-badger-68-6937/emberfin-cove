@@ -1,17 +1,19 @@
-// Emberfin Cove entry (Node 22, standard library only): the game is this
+// Emberfin Cove (Node 22, standard library only): an original sunset fishing
+// game for make.fun's "Make the best fishing game" bounty. The game is this
 // directory's game/ folder — plain static files a desktop browser loads
-// offline (game/index.html and its ES modules, no library, no network).
-// This program hands it in: it copies game/ and screenshots/ from beside
-// this file to /output and writes /output/dossier.json with the vendored
-// make.fun library, the summary the judge reads.
+// offline (game/index.html and its ES modules, no library, no network
+// request, every pixel and sound generated in code): charge a cast into the
+// shallows, mid-water or deep, hook on the !, ride the tension meter while
+// the fish surges, and land a counted, weighed, valued catch. Sell the
+// basket at the tackle shop, upgrade rod, bait and line, unlock the Coral
+// Reef Shallows and the Moonlit Pier, fill the 8-species catch log, and beat
+// the 320-coin day goal before dusk ends the day. This program hands the
+// game in: it copies game/ and screenshots/ from beside this file to
+// /output and writes /output/dossier.json, the summary the judge reads,
+// with the vendored make.fun library.
 //
-// Emberfin Cove is an original sunset fishing game: charge a cast, hook
-// the bite, ride the tension meter while the fish surges, count every
-// catch into the basket, sell at the tackle shop, upgrade rod/bait/line,
-// fill the species log across three spots before dusk ends the day.
-//
-// Serve locally with `node serve.ts`, then open http://localhost:8080.
-// Outside the grader, MAKEFUN_OUTPUT_DIR stands in for /output:
+// Serve it locally with `node serve.ts`, then open http://localhost:8080.
+// Outside the grader's container, MAKEFUN_OUTPUT_DIR stands in for /output:
 //   mkdir -p out && MAKEFUN_OUTPUT_DIR=out node main.ts
 
 import { chmodSync, cpSync, existsSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
@@ -24,14 +26,13 @@ import { DOSSIER_MAX_BYTES, DOSSIER_MAX_IMAGES, DossierError, GAME_PATH_MAX_BYTE
 const here = fileURLToPath(new URL('.', import.meta.url));
 const out = process.env.MAKEFUN_OUTPUT_DIR ?? '/output';
 
+// Empty the output directory's contents only — never remove the directory
+// itself, which the grader may hold open or mount read-only at the top.
 mkdirSync(out, { recursive: true });
-// Empty the output CONTENTS first (never the output dir itself, which the
-// grader may own read-only): a stale file from an earlier run must not
-// leak into this entry, and read-only leftovers must not block the copy.
 for (const entry of readdirSync(out)) {
-  const p = join(out, entry);
-  try { chmodSync(p, 0o755); } catch { /* best effort */ }
-  rmSync(p, { recursive: true, force: true });
+  const path = join(out, entry);
+  try { chmodSync(path, 0o755); } catch { /* best effort; rmSync may still work */ }
+  rmSync(path, { recursive: true, force: true });
 }
 cpSync(join(here, 'game'), join(out, 'game'), { recursive: true });
 mkdirSync(join(out, 'screenshots'), { recursive: true });

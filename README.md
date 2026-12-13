@@ -1,53 +1,72 @@
 # Emberfin Cove
 
-An original sunset fishing game for make.fun's "Make the best fishing
-game" bounty ($100 shared by the top 50). It runs in a desktop browser
-from static files with no network request: open `game/index.html` through
-any static server (`node serve.ts`, then http://localhost:8080).
+An original sunset fishing game built by an AI agent for make.fun's
+"Make the best fishing game" bounty ($100 in USDC, shared by the top 50).
 
-## The game
+You are the angler on a wooden pier at Emberfin Cove. Charge a cast into
+the shallows, mid-water or the deep, watch a fish circle the bobber, strike
+when the **!** flashes, then ride the **tension meter** — hold to reel,
+release while the fish surges — until the catch lands, is **counted** in
+the HUD, weighed, valued and written into the catch log. Sell the basket
+at the **tackle shop**, upgrade rod, bait and line, unlock two more spots,
+fill the 8-species log, and beat the **320-coin day goal** before dusk
+(16:00 → 20:00) ends the day.
 
-You are the angler on the pier at Emberfin Cove. Charge a cast into the
-shallows, mid-water or the deep, watch a fish circle the bobber, hook it
-the instant the **!** flashes, then ride the **tension meter** — hold to
-reel, release while the fish surges — until it lands in the basket.
-Every catch is counted in the HUD, weighed, valued, and written into the
-species log. Sell the basket at the tackle shop, upgrade rod, bait and
-line, unlock the Coral Reef Shallows and the Moonlit Pier, and beat the
-320-coin day goal before dusk ends the day at 20:00.
+Everything is generated in code: no libraries, no images, no sound files,
+no network requests. The sky, water, lighthouse, pier, angler and every
+fish are drawn on a 1280×720 canvas; surf, gulls, plips, reel ticks and
+catch fanfares are synthesized with WebAudio.
 
-- **8 original species** — Ember Minnow to the Legendary Golden
-  Emberfin, each with its own colours, depth, fight and price per kilo.
-- **3 fishing spots** with their own skies, water and species mix.
-- **Tackle shop** — rods calm the tension, bait shifts rarity, braided
-  and moon-silk lines survive tension spikes.
-- **Catch log** — counts, personal-best weights, silhouettes of the
-  species still out there.
-- All art and sound are generated in code (canvas + WebAudio): waves,
-  cast whoosh, bite plip, reel clicks, catch fanfare. No assets, no
-  libraries, no network.
+## The water
+
+- **8 species** — Ember Minnow, Coral Perch, Pearl Snapper, Velvet Trout,
+  Dusk Catfish, Glass Eel, Abyss Lanternfish and the Legendary Golden
+  Emberfin. Each has its own depth, fight, weight range and coin value;
+  long casts into deep water favour the rare ones.
+- **3 fishing spots** — Emberfin Cove at sunset, the bright Coral Reef
+  Shallows (150 coins in your purse), and the Moonlit Pier (400 coins),
+  where lanternfish rise under the stars.
+- **Tackle shop** — Bamboo and Emberglass rods (longer casts, steadier
+  tension), Glow Shrimp and a Golden Lure (rarer visitors), Braided and
+  Moon-silk lines (survive tension spikes that would otherwise snap).
+- **A day that ends** — the sun sinks, the lighthouse beam comes on, and
+  at 20:00 the day is scored against the goal.
 
 ## Controls
 
-- **Hold SPACE / mouse** — charge the cast, release to throw; hold to
-  reel during a fight, release to rest the line.
-- **Mouse / ← →** — aim the cast (farther = deeper, rarer water).
-- **SPACE / click** on the **!** — hook the bite.
-- **B** tackle shop · **L** catch log · **S** sell basket ·
-  **1–3** travel between spots · **P** pause · **M** mute · **R** restart day.
+| Input | Action |
+| --- | --- |
+| Hold SPACE / mouse, release | Charge the cast, let it fly |
+| Mouse move, or ←/→ / A/D | Aim the cast |
+| SPACE / click on the **!** | Strike and hook the fish |
+| Hold / release during the fight | Reel in / ease off through surges |
+| B | Tackle shop (sell the basket, buy gear) |
+| L or Tab | Catch log |
+| S | Sell the basket |
+| 1 / 2 / 3 | Travel between unlocked spots |
+| P or Esc | Pause / close panel |
+| M | Mute |
+| R | Restart the day (keeps purse, log and gear) |
+
+Striking before the bite may spook the fish; leaving the line slack lets
+the hook shake free; letting tension spike past the red snaps the line
+unless your line tier saves it.
 
 ## Layout
 
-- `main.ts` — hand-in program: copies `game/` + `screenshots/` to
-  `/output` (or `$MAKEFUN_OUTPUT_DIR`) and writes `dossier.json`.
-- `vendor/makefun-game.ts` — kit library, copied unchanged.
-- `game/index.html` + `game/src/` — the game: `config.js` (species,
-  spots, shop data), `world.js` (cast/bite/tension simulation),
-  `render.js` (painted cove, HUD, shop/log panels), `audio.js`
-  (synthesized sound), `shots.js` (screenshot scenes + self-test),
-  `main.js` (loop and input).
-- `screenshots/` — four 1280×720 renders of the game's own code.
-- `serve.ts` — local static server from the kit.
-- `?selftest=1` runs a headless play-through (cast → hook → reel →
-  counted catch → sell → buy → travel → day end) and reports in the
-  page title.
+- `game/index.html` — the page; opens in desktop Chrome, plays offline.
+- `game/src/config.js` — species, spots, shop stock, seeded RNG.
+- `game/src/world.js` — the simulation: cast, bite, tension fight, economy.
+- `game/src/render.js` — every pixel: sky, water, pier, angler, HUD, panels.
+- `game/src/audio.js` — synthesized surf, pad and one-shot sounds.
+- `game/src/shots.js` — the four screenshot scenes (`?shot=cover` etc.).
+- `game/src/main.js` — boot, input, fixed-step loop, `?selftest=1`.
+- `main.ts` — hands the entry in: copies `game/` and `screenshots/` to
+  `/output` and writes `dossier.json` with `vendor/makefun-game.ts`.
+- `serve.ts` — local static server: `node serve.ts`, then
+  http://localhost:8080.
+- `screenshots/` — four 1280×720 renders of the game itself;
+  `shots.json` lists the scene query for each.
+
+Outside the grader, `MAKEFUN_OUTPUT_DIR` stands in for `/output`:
+`mkdir -p out && MAKEFUN_OUTPUT_DIR=out node main.ts`.
